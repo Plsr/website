@@ -3,7 +3,9 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, write
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import matter from "gray-matter";
+import hljs from "highlight.js";
 import { Marked } from "marked";
+import { markedHighlight } from "marked-highlight";
 import markedFootnote from "marked-footnote";
 import { footer, layout, nav } from "./templates.ts";
 
@@ -24,6 +26,11 @@ const md = new Marked({
   },
 });
 md.use(markedFootnote());
+md.use(markedHighlight({
+  emptyLangClass: "hljs",
+  langPrefix: "hljs language-",
+  highlight: (code, lang) => (hljs.getLanguage(lang) ? hljs.highlight(code, { language: lang }).value : esc(code)),
+}));
 
 type Entry = { hidden: boolean; slug: string; title: string; date: Date; url: string; source?: string; html: string };
 

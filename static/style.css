@@ -10,9 +10,16 @@
   --fg: #2b2b2b;
   --muted: color-mix(in srgb, var(--fg) 70%, var(--bg));
   --faint: color-mix(in srgb, var(--fg) 50%, var(--bg)); /* decorative numbering only */
+
+  --code-bg: color-mix(in srgb, var(--fg) 4%, var(--bg));
+  --code-border: color-mix(in srgb, var(--fg) 12%, var(--bg));
+
+  /* Syntax colors */
+  --tok-kw: #a626a4; --tok-str: #2f7a2f; --tok-num: #b35c00; --tok-fn: #1a5fb4; --tok-com: #6e6e6e;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --mark-strength: 0.5; --bg: #161616; --fg: #d4d4d4; }
+  :root { --mark-strength: 0.5; --bg: #161616; --fg: #d4d4d4;
+    --tok-kw: #d291e8; --tok-str: #9ccf8a; --tok-num: #e5b567; --tok-fn: #7ab7f0; --tok-com: #8a8a8a; }
 }
 
 /* Reserve scrollbar space so short and long pages center identically. */
@@ -37,9 +44,13 @@ h3 { font-family: "Geist Mono", monospace; font-size: .8rem; text-transform: upp
 nav, pre, code { font-family: "Geist Mono", monospace; }
 nav { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
 code { font-size: .9em; }
+/* Inline code: a quiet chip. */
+:not(pre) > code { background: var(--code-bg); border: 1px solid var(--code-border); border-radius: 6px; padding: 1px 4px; }
 
 img { max-width: 100%; height: auto; }
-pre { overflow-x: auto; }
+/* Code blocks: bordered panel, scrolls sideways instead of wrapping. */
+pre { overflow-x: auto; margin: 1.5em 0; padding: 12px 16px; font-size: 13px; line-height: 1.6; tab-size: 4; background: var(--code-bg); border: 1px solid var(--code-border); border-radius: 8px; }
+pre code { font-size: inherit; }
 
 /* Visited links look like unvisited ones. */
 a:visited { color: LinkText; }
@@ -113,3 +124,11 @@ article a, article a:visited, .links a, .links a:visited { color: var(--muted); 
 article a:hover, .links a:hover { color: var(--fg); }
 footer { text-align: center; }
 footer a, footer a:visited { color: inherit; }
+
+/* highlight.js tokens */
+.hljs-keyword, .hljs-built_in, .hljs-literal, .hljs-selector-tag { color: var(--tok-kw); }
+.hljs-string, .hljs-regexp, .hljs-addition { color: var(--tok-str); }
+.hljs-number, .hljs-attr, .hljs-attribute, .hljs-symbol { color: var(--tok-num); }
+.hljs-title, .hljs-name, .hljs-tag, .hljs-type { color: var(--tok-fn); }
+.hljs-comment, .hljs-meta, .hljs-deletion { color: var(--tok-com); }
+.hljs-comment { font-style: italic; }
