@@ -3,8 +3,8 @@
   "packageManager": "pnpm@9.15.9",
   "type": "module",
   "scripts": {
-    "build": "node build.ts",
-    "dev": "node dev.ts",
+    "build": "node --experimental-strip-types build.ts",
+    "dev": "node --experimental-strip-types dev.ts",
     "check": "tsc --noEmit"
   },
   "dependencies": {
