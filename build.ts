@@ -110,7 +110,6 @@ function standalone() {
       layout(
         esc(e.title),
         `<article><h1>${esc(e.title)}</h1>${e.html}</article>`,
-        `/${e.slug}`,
       ),
     );
   }
@@ -127,7 +126,7 @@ function pages(dir: string, rel = "") {
       const url = name === "index" ? "/" : `/${name.replace(/\/index$/, "")}`;
       const html = readFileSync(join(dir, f.name), "utf8").replace(
         "<!-- nav -->",
-        nav,
+        nav(),
       );
       write(
         name === "index" || name.endsWith("/index")
@@ -154,7 +153,6 @@ export function build() {
         layout(
           esc(e.title),
           `<article><h1>${esc(e.title)}</h1>${link}${e.html}</article>`,
-          `${c.base}/${e.slug}`,
         ),
       );
     }
@@ -164,7 +162,7 @@ export function build() {
       .join("\n");
     write(
       `${c.index}/index.html`,
-      layout(c.heading, `<h1>${c.heading}</h1><ul>${items}</ul>`, c.index),
+      layout(c.heading, `<h1>${c.heading}</h1><ul>${items}</ul>`),
     );
   }
 
