@@ -1,7 +1,7 @@
 ---
 title: Leaving Berlin
 date: 2026-05-23
-hidden: false
+hidden: true
 ---
 As I'm leaving Berlin this time, there is nothing on the other side that I'm looking forward to. I brought my family with me this time and I realize that the only reason I wanted to go back to Ishøj the other times was them.
 
