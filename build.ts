@@ -52,6 +52,8 @@ type Entry = {
   date: Date;
   url: string;
   source?: string;
+  author?: string;
+  reading: boolean;
   html: string;
 };
 
@@ -69,6 +71,8 @@ function load(dir: string): Entry[] {
         date: new Date(data.date ?? 0),
         url: data.url,
         source: data.source,
+        author: data.author,
+        reading: Boolean(data.reading),
         html: md.parse(content) as string,
       };
     })
@@ -101,6 +105,48 @@ const collections = [
     hiddenPage: true,
   },
 ];
+
+// Books: content/books/<slug>.md, `date` = date read. Index groups by year read; only books
+// with a body get a detail page (and a link), the rest are plain text.
+function books() {
+  const byYear = new Map<number | string, string[]>();
+  for (const e of load("content/books")) {
+    const hasPage = e.html.trim() !== "";
+    if (hasPage) {
+      const by = e.author ? `<p>by ${esc(e.author)}</p>` : "";
+      write(
+        `/books/${e.slug}/index.html`,
+        layout(
+          esc(e.title),
+          `<article><h1>${esc(e.title)}</h1>${by}${e.html}</article>`,
+        ),
+      );
+    }
+    const year = e.reading ? "Currently reading" : e.date.getUTCFullYear();
+    const label = hasPage
+      ? `<a href="/books/${e.slug}">${esc(e.title)}</a>`
+      : esc(e.title);
+    const author = e.author
+      ? ` <span class="author">${esc(e.author)}</span>`
+      : "";
+    byYear.set(year, [
+      ...(byYear.get(year) ?? []),
+      `<li>${label}${author}</li>`,
+    ]);
+  }
+  const body = [...byYear]
+    // "Currently reading" first, then years newest first.
+    .sort((a, b) =>
+      typeof a[0] === "string"
+        ? -1
+        : typeof b[0] === "string"
+          ? 1
+          : +b[0] - +a[0],
+    )
+    .map(([y, items]) => `<h2>${y}</h2><ul>${items.join("\n")}</ul>`)
+    .join("\n");
+  write("/books/index.html", layout("Books", `<h1>Books</h1>${body}`));
+}
 
 // Standalone Markdown pages: content/pages/<slug>.md → /<slug>
 function standalone() {
@@ -166,6 +212,7 @@ export function build() {
     );
   }
 
+  books();
   standalone();
   pages("pages");
   console.log(`built → ${OUT}/`);
