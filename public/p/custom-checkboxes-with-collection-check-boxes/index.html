@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Custom checkboxes with collection_check_boxes — Chris Jarling</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><a href="/">Chris Jarling</a></header>
+<main>
+<article>
+<h1>Custom checkboxes with collection_check_boxes</h1>
+<time datetime="2018-03-13">2018-03-13</time>
+<p><em>DISCLAIMER: This is one of the posts I&#39;m writing to help myself learn new things. This is probably not the best way to do this. If you have a better way, please let me know</em>!</p>
+<p>Today, I found myself in a situation where I needed to build some custom
+checkboxes inside a Rails app. Now, custom checkboxes are not that uncommon when
+it comes to frontend work, but in my form, I used <code>collection_check_boxes</code> to render a
+set of checkboxes and I never had to apply custom styles to those.<br>I&#39;m going to split this up in two parts.</p>
+<h5>The Markup</h5>
+<p>Let&#39;s say we want our result to look something like this:</p>
+<p>![checkboxes example]({{ &quot;assets/images/checkboxes.jpg&quot; | absolute_url }})</p>
+<p>The checkbox looks a little like a button, and when checked, it should render a
+solid background with a white font.<br>The markup for this looks rather simple:</p>
+<pre><code>&lt;label>
+  &lt;input type="checkbox" />
+  &lt;span>Label&lt;/span>
+&lt;/label></code></pre>
+<p>The <a href="https://css-tricks.com/the-checkbox-hack/">checkbox-hack</a> has been around for a while now, so the following CSS should
+be no suprise to anybody:</p>
+<pre><code>.custom-checkbox
+  position: relative
+
+  // Hide default checkbox and move it out of the way
+  .checkbox
+    position: absolute
+    opacity: 0
+
+  .custom-label
+    display: inline-block
+    padding: 14px 30px
+    border: 1px solid grey
+    border-radius: 4px
+    font-size: 18px
+    font-family: sans-serif
+    cursor: pointer
+
+  // Apply styles to custom-label when the original checkbox is checked
+  .checkbox:checked ~ .custom-label
+    color: white
+    border-color: #00CBA2
+    background-color: #00CBA2</code></pre>
+<p>Here, we are using the fact that not
+only the checkbox itself can be clicked to check or uncheck it, but also the label. We&#39;re now hiding the default checkbox and styling the contents of the
+label (which is just a <code>span</code> in this example) to our likings. When the label is clicked (and thus the checkbox checked), we
+simply change the styling of the custom label to refelct the state of the
+checkbox we desire (you can try this out in <a href="https://codepen.io/christianmitc/pen/wmMWGm">this simple pen</a>).<br>From a pure CSS/HTML standpoint, we reached our goal.</p>
+<h5>The Rails Part</h5>
+<p>In my from in rails, I was using the following line to render a list of
+checkboxes for categories:</p>
+<pre><code>= f.collection_check_boxes :category_ids, Category.all, :id, :name,
+include_hidden: false</code></pre>
+<p>There are several ways to get to the markup I described above, but I did not
+want to forgo the comfort of using <code>collection_check_boxes</code>.<br>After some searching, I stumbled accros <a href="https://stackoverflow.com/a/12037625/4181679">this answer on StackOverflow</a>. Even though it was
+answering a question about <code>simple_form</code>, I tried to adapt it to my <code>form_for</code> setup.<br>Here&#39;s what I ended up with:</p>
+<pre><code>= f.collection_check_boxes :category_ids, Category.all, :id, :name, include_hidden: false do |b|
+	= b.label(class: 'custom-checkbox') do
+		= b.check_box(class: 'checkbox')
+		%span.custom-label= b.text</code></pre>
+<p>This way, I could have both: Custom styled checkboxes and the advantages of using <code>collection_check_boxes</code>.</p>
+</article>
+</main>
+</body>
+</html>

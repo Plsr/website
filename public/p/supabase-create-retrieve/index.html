@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create and retrieve a record with supabase.js — Chris Jarling</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><a href="/">Chris Jarling</a></header>
+<main>
+<article>
+<h1>Create and retrieve a record with supabase.js</h1>
+<time datetime="2023-12-13">2023-12-13</time>
+<p>Creating a new record in supabase is pretty straight forward:</p>
+<pre><code>const { error } = await supabase.from('results').insert({
+  wpm: results.wpm,
+  errorRate: results.errorRate,
+  quote_id: results.quoteId,
+})</code></pre>
+<p>When creating a single resource, I often times want to use it right away. However,
+supabase&#39;s <code>insert()</code> only will only tell you if inserting was successful or not.<br>In <a href="https://supabase.com/docs/reference/javascript/insert?example=create-a-record">the documentation</a> you
+can toggle a (not very obvious) tab that will show you what to do if you want to
+use the created record right away:</p>
+<pre><code>const { data: result, error } = await supabase
+  .from('results')
+  .insert({
+    wpm: results.wpm,
+    errorRate: results.errorRate,
+    quote_id: results.quoteId,
+  })
+  .select()</code></pre>
+<p>This will return an array (with only one entry in this case) though.</p>
+<pre><code>return result
+// ^
+// const result: {
+//   created_at: string;
+//   errorRate: number | null;
+//   id: number;
+//   quote_id: number | null;
+//   wpm: number;
+// }[]</code></pre>
+<p>So we use <code>single()</code> to tell supbase that we&#39;re only expecting one row. Full call
+looks like this:</p>
+<pre><code>const { data: result, error } = await supabase
+  .from('results')
+  .insert({
+    wpm: results.wpm,
+    errorRate: results.errorRate,
+    quote_id: results.quoteId,
+  })
+  .select()
+  .single()
+
+if (error) {
+  // error handling
+}
+
+return result.id</code></pre>
+<p>Since I keep forgetting this, hopefully this will help me remember.</p>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Validate association count in Rails — Chris Jarling</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><a href="/">Chris Jarling</a></header>
+<main>
+<article>
+<h1>Validate association count in Rails</h1>
+<time datetime="2022-06-25">2022-06-25</time>
+<p>Say you have a <code>Post</code> model that should have a maximum of 3 <code>Tags</code> asscotiated to it.
+There are multiple ways to achieve that:</p>
+<h4>Use the built in <code>length</code> validation</h4>
+<p>In <code>models/Post.rb</code>:</p>
+<pre><code>has_many :tags
+validates :tags, length: { maximum: 3 }</code></pre>
+<p>The default error message for this would similar to &quot;tags too long&quot;. This sounds weird, so the translations should be adapted: <code>en.activerecord.errors.models.posts.attributes.tags.too_long</code></p>
+<h4>Custom validation</h4>
+<pre><code>  has_many :tags
+  validate :tags_count
+
+  def tags_count
+    errors.add(:tags_count, "not more than three tags allowed") if tags.size > 3
+  end</code></pre>
+<p>The adventage here is that no translations are needed.<br>Since almost all applications I work on are multilanguage and have to be translated, I prefer the first method. It is also more readable.</p>
+</article>
+</main>
+</body>
+</html>

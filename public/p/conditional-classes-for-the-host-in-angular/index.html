@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conditional classes for the :host in Angular — Chris Jarling</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><a href="/">Chris Jarling</a></header>
+<main>
+<article>
+<h1>Conditional classes for the :host in Angular</h1>
+<time datetime="2020-09-24">2020-09-24</time>
+<p>Working with Angular is... interesting. Coming from React, I find it hard to grasp because there is a lot of functionality in it, it is verbose and in general feels like enterprise software. The flip side of that is, that for every problem you encounter, the framework probably already has a solution integrated. The challanging part is to find it.</p>
+<p>The other day I was working on a new component. It was similar in styling to a component that we already had in our project, but different enough in the way it was used to be its own component with its own name. So I created a new component and imported the stylesheet of the component I wanted to use as a basis so I could extend its styling.</p>
+<p>The component I was building on did not render more than an <code>&lt;ng-content&gt;&lt;/ng-content&gt;</code> in its template and thus was using the <code>:host</code> pseudo-class for styling<sup><a id="footnote-ref-1" href="#footnote-1" aria-describedby="footnote-label">1</a></sup>.</p>
+<h3>The <code>:host</code> pseudo-class</h3>
+<p>To understand what my problem was, we first need to understand the concept of the <code>:host</code> pseudo-class.<br>The <code>:host</code> pseudo-class only is effective inside the shadow DOM and as the name suggests, it selects the host of a custom element (in our case, our component is this custom element).</p>
+<p>Even though the <code>:host</code> class is not an Angular concept per se, lets use Angular to illustrate the usage of <code>:host</code> with a concrete example.</p>
+<p>Let&#39;s image we have a class like the one I was describing above. It is a simple UI component that does not accept any properties and handles no logic other than taking some content and wrapping some styling around it. Something like a card might be a realistic example.</p>
+<p>In this case, the <code>component.ts</code> file might look like this:</p>
+<pre><code>import { Component, Input } from '@angular/core'
+
+@Component({
+  selector: 'app-card',
+  template: '&lt;ng-content>&lt;/ng-content>',
+  styleUrls: ['./card.component.scss'],
+})
+export class CardComponent {}</code></pre>
+<p>We can now call this component in our app:</p>
+<pre><code>&lt;app-card>
+  &lt;h2>Hello Wrold&lt;/h2>
+  &lt;p>How's it going?&lt;/p>
+&lt;/app-card></code></pre>
+<p>Here, the host of our component would be the <code>&lt;app-card&gt;</code> selector; it hosts the content of the component.<br>You may have guessed it by now, but this is also what we can target using the <code>:host</code> class in css. If we wanted to give our card a background, this is the css we could use:</p>
+<pre><code>:host {
+  background-color: #f8f8f8;
+}</code></pre>
+<p>In essence, the <code>:host</code> selector allows us to style a component <em>form the inside out</em>.</p>
+<h4>Why not divs and classes?</h4>
+<p>The short answer to this question is: Because we don&#39;t have to, so why should we.</p>
+<p>You could achieve the same effect with wrapping the <code>&lt;ng-content&gt;</code> in a div with a class and then apply the styling through this. Out template then might look like this:</p>
+<pre><code>template: '&lt;div>&lt;ng-content>&lt;/ng-content>&lt;/div>',</code></pre>
+<p>While there is nothing inherently wrong with this, there are a couple of reasons against this in my opinion.</p>
+<p>First: KISS. There is absolutely no need to introduce a DOM-Node for styling, so we have a great opportunity of avoiding complexity here. I&#39;m all for using it.</p>
+<p>Second, we are now encapsulating the content of our card inside another DOM-Node, limiting the amount of styling we can apply to it <em>from the outside</em>. Styling the host does not only work from the inside of the component, it also works from the parent component. Inside the parents styles, we can select our card as well, since it is basically just a DOM-Node:</p>
+<pre><code>app-card {
+  display: flex;
+  flex-direction: column;
+}</code></pre>
+<p>With a wrapping <code>&lt;div&gt;</code>, this would have no effect on the actual content we are passing in to the <code>&lt;app-card&gt;</code> component.</p>
+<hr>
+<p>Now that we have a basic understanding of the <code>:host</code> pseudo-class, lets get back to the example I constructed in the beginning of this article.<br>The new component I was building needed to have conditional classes based on the value of an <code>@Input</code>. Applying conditional classes is no problem in Angular, as you can use the <code>[ngClass]</code> directive. But the only tags my new component rendered where <code>&lt;ng-content&gt;</code>, which does not accept classes. And because I wanted my component to be usable in the same way as the component I built upon, I could not add a wrapping element for styling.</p>
+<h3>Adding conditional styles to <code>:host</code></h3>
+<p>Luckily, there is also a <code>:host()</code> pseudo-class function. The function accepts a class name an only applies the styling defined in the function to the host if the host has the given class set on it.</p>
+<p>Sticking with the card example from above,</p>
+<pre><code>:host(.pink-text) {
+  color: pink;
+}</code></pre>
+<p>would only have an effect on the instances of card with the <code>.pink-text</code> class set on it:</p>
+<pre><code>&lt;app-card>
+  &lt;p>I'm pink!&lt;/p>
+&lt;/app-card></code></pre>
+<p>Great, that basically solves our problem. However, this can be enhanced a little. If we were to use our component like this, we would have to remember to check the <code>css</code> for the correct class names and set them on our component in our parent. I&#39;d prefer to control that behaviour with an <code>@Input</code> prop.</p>
+<p>As I mentioned in the beginning of the article, Angular mostly has a solution for all your problems, the hard part is to find it. So after searching around the web for a few minutes, I stumbled across <a href="https://stackoverflow.com/questions/37258256/conditional-styling-on-host-element/37258650#37258650">this StackOverflow answer</a>. Turns out: You can conditionally set classes to the host element.</p>
+<p>The <code>@Component</code> decorator inherits the <code>host</code> option from the <code>@Directive</code> decorator, so inside our <code>component.ts</code> file we can do the following:</p>
+<pre><code>import { Component, Input } from '@angular/core'
+
+@Component({
+  selector: 'app-card',
+  template: '&lt;ng-content>&lt;/ng-content>',
+  host: {
+    '[class.pink-text]': 'isPink === true',
+  },
+  styleUrls: [
+    './card.component.scss',
+    '../base-component/base-component.component.scss',
+  ],
+})
+export class CardComponent {
+  @Input() isPink: boolean
+}</code></pre>
+<p>and in our css:</p>
+<pre><code>:host(.pink-text) {
+  color: pink;
+}</code></pre>
+<p>which solves all of my problems. We can now modify our component with a property:</p>
+<pre><code>&lt;app-card [isPink]="true">
+  &lt;p>Pink like a panther!&lt;/p>
+&lt;/app-card></code></pre>
+<section data-footnotes>
+<h2 id="footnote-label">Footnotes</h2>
+<ol>
+<li id="footnote-1">
+<p>The <code>&lt;ng-content&gt;</code> will be replaced with whatever is passed into the component at runtime. Because of this, classes cannot be used here. <a href="#footnote-ref-1" aria-label="Back to reference 1">↩</a></p>
+</li>
+</ol>
+</section>
+</article>
+</main>
+</body>
+</html>

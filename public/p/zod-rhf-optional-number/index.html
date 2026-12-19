@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optional number inputs with zod &amp; react-hook-form — Chris Jarling</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><a href="/">Chris Jarling</a></header>
+<main>
+<article>
+<h1>Optional number inputs with zod &amp; react-hook-form</h1>
+<time datetime="2024-01-07">2024-01-07</time>
+<p>Say we have the following form using zod and react-hook-form:</p>
+<pre><code>const schema = z.object({
+  duration: z.number().optional(),
+})
+
+export const Form = () => {
+  const { handleSubmit, control, register } = useForm&lt;FormData>({
+    resolver: zodResolver(schema),
+  })
+
+  return (
+    &lt;form onSubmit={handleSubmit(onSubmit)}>
+      &lt;input {...register('duration', { valueAsNumber: true })} />
+    &lt;/form>
+  )
+}</code></pre>
+<p>Submitting the from will not work. We can inspect the errors to see what&#39;s wrong:</p>
+<pre><code>export const Form = () => {
+  const {
+    handleSubmit,
+    control,
+    register,
+    formState: { errors },
+  } = useForm&lt;FormData>({
+    resolver: zodResolver(schema),
+  })
+
+  console.log(errors.duration)
+
+  // ...
+}</code></pre>
+<p>Which will yield: <code>&#39;Expected number, received nan&#39;</code>. What happened?</p>
+<p>Looking at the <a href="https://react-hook-form.com/docs/useform/register">react-hook-form documentation</a>, we learn that <code>valueAsNumber</code> will fall back to <code>NaN</code> if no conversion is possible<sup><a id="footnote-ref-1" href="#footnote-1" aria-describedby="footnote-label">1</a></sup>:</p>
+<blockquote>
+<p>Returns a Number normally. If something goes wrong <code>NaN</code> will be returned.</p>
+</blockquote>
+<p>Let&#39;s move over to zod: The documentation for <code>optional()</code> shows that the inferred type expects the defined type or <code>undefined</code>.</p>
+<pre><code>const user = z.object({
+  username: z.string().optional(),
+})
+type C = z.infer&lt;typeof user> // { username?: string | undefined };</code></pre>
+<p>Remember that <code>NaN</code> and <code>undefined</code> are different values. So we know why the form is not validating: We&#39;re passing an unexpected value for <code>duration</code>.</p>
+<p>How do we fix it? Luckily, <code>react-hook-form</code> also provides another option for <code>register</code>, <code>setValueAs()</code>. We can use that instead:</p>
+<pre><code>&lt;input
+  {...register('duration', {
+    setValueAs: (value) => (value === '' ? undefined : parseInt(value)),
+  })}
+/></code></pre>
+<p>This way, we make sure we set the value to the expected <code>undefined</code> if the input is left empty.</p>
+<hr>
+<p><a href="https://moshyfawn.dev/">moshyfawn</a> suggested <a href="https://x.com/moshyfawn/status/1743798518853025858?s=20">another approach to the problem on twitter</a> using zod&#39;s <code>coerce</code> functionality, shifting the value transformation from react-hook-form to zod:</p>
+<pre><code>const schema = z.object({
+  duration: z.coerce.number().min(0).optional(),
+})</code></pre>
+<section data-footnotes>
+<h2 id="footnote-label">Footnotes</h2>
+<ol>
+<li id="footnote-1">
+<p>This is a limitation react-hook-form has inherited from the native <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLInputElement">HTMLInputElement</a> <a href="#footnote-ref-1" aria-label="Back to reference 1">↩</a></p>
+</li>
+</ol>
+</section>
+</article>
+</main>
+</body>
+</html>

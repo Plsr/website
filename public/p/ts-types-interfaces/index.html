@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Differences between Types and Interfaces in TypeScript — Chris Jarling</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><a href="/">Chris Jarling</a></header>
+<main>
+<article>
+<h1>Differences between Types and Interfaces in TypeScript</h1>
+<time datetime="2023-12-08">2023-12-08</time>
+<p>In TypeScript, you can choose between Type and Interface to define an object type. In this article, I want to write down the (few) differences between the two.
+For the longest time, I had the idea in my head, that it’s fine to use either and there are no big differences. Which turns out to be very close to the truth.</p>
+<p>For most use cases, it does not make a difference if you use a type or an interface. The TypeScript documentation states they can be swapped freely. You can even merge interfaces and types:</p>
+<pre><code>type Name = {
+  name: string
+}
+
+interface Age {
+  age: number
+}
+
+type Person = Name &amp; Age
+
+const me: Person = {
+  name: 'Chris',
+  age: 32,
+}</code></pre>
+<h3>The differences</h3>
+<p>If you’d prefer to just read annotated code, <a href="https://www.typescriptlang.org/play#example/types-vs-interfaces">this playground example</a> might be what you want.</p>
+<p>The first difference you may have noticed above is not a functional one, but one in the syntax. Types and Interfaces differ in how they are declared and in mutating them.</p>
+<pre><code>type Name = {
+  name: string
+}
+
+interface Age {
+  age: number
+}</code></pre>
+<p>The declaration looks pretty similar, but when we want to extend an Interface or a Type, the differences are more obvious:</p>
+<pre><code>// Interface
+interface Animal {
+  name: string
+}
+
+interface Insect extends Animal {
+  canSting: boolean
+}
+
+// Type
+type Animal = {
+  name: string
+}
+
+type Insect = Animal &amp; {
+  canSting: boolean
+}</code></pre>
+<p>As you can see, Interfaces are more verbose in comparison to Types. Depending on whether you like that or not, this could be a factor in deciding which one to use.</p>
+<p>Another, and basically the only real big difference, is extendability.</p>
+<p>Once you defined a Type somewhere, it cannot be mutated in any other place it is used.</p>
+<pre><code>type Person = {
+  name: string
+}
+
+type Person = {
+  // ^ Duplicate identifier 'Person'
+  age: number
+}</code></pre>
+<p>Note that this does not mean that you cannot have many Types throughout your codebase with the same name. In a react project, I often times have a <code>Props</code> type per component file. However, if you import a Type from somewhere, it is set and cannot be manipulated.</p>
+<p>This is different for Interfaces. You can define the same Interface multiple times in a row and it will be merged into a final interface:</p>
+<pre><code>interface Person {
+  name: string
+}
+
+interface Person {
+  age: number
+}
+
+const me: Person = {
+  name: 'Chris',
+  age: 32,
+}</code></pre>
+<h3>Which one should I use?</h3>
+<p>There are not many factors on which we can make the decision on wether it&#39;s best to use Types or Interfaces. The <a href="https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#differences-between-type-aliases-and-interfaces">TypeScript documentation</a> states:</p>
+<blockquote>
+<p>If you would like a heuristic, use <code>interface</code>until you need to use features from <code>type</code></p>
+</blockquote>
+<p>Which could be a starting point. Another factor would be your personal preference on verbosity.</p>
+<p>Here’s my personal opinion: I don’t like the verbosity, as it does not blend in well with the rest of the JavaScript syntax I usually write (I don&#39;t use classes a lot; however, if you use classes a lot, this argument can easily be reversed), where somewhat cryptic symbols are what I am used to anyways.
+I strongly dislike the mutability of interfaces. If I use a typed language, I want my types to be a single source of truth. This is my only real argument for using Types above Interfaces.</p>
+<p>Also, it&#39;s called TypeScript, not InterfaceScript, so...</p>
+<h4>Further Reading</h4>
+<p>For more detailed information on the topic, I recommend checking out:</p>
+<ul>
+<li><a href="https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#differences-between-type-aliases-and-interfaces">The TypeScript Documentation</a></li>
+<li><a href="https://stackoverflow.com/questions/37233735/interfaces-vs-types-in-typescript">This exhaustive StackOverflow thread</a></li>
+</ul>
+</article>
+</main>
+</body>
+</html>

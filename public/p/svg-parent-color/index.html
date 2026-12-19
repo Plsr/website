@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SVG inheriting the color of its parent — Chris Jarling</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><a href="/">Chris Jarling</a></header>
+<main>
+<article>
+<h1>SVG inheriting the color of its parent</h1>
+<time datetime="2017-12-20">2017-12-20</time>
+<p><em>TL;DR: Use <code>fill: currentColor</code> on the svg, then control the svg’s color via its parent’s <code>color</code> property.</em></p>
+<p>I decided to start writing down things that I learn. In the first place, for me to remember them. I tend to forget things rather quickly and having them written down helps me remembering . I used to shove everything into <a href="https://github.com/Plsr/resources">this repository</a>, but writing my learnings down here forces me to spend more time and thought with them, so I’ll remember them better. At least thats the plan.<br>I often tend to think “Oh, thats so basic, this isn’t news to anybody but me, so why should I even write about it?”. But if I searched for it, there’s a decent chance someone else will do the same some day. So, here goes nothing.</p>
+<p>I recently found myself in a situation where I built a button with an icon and a label in it. The basic markup looked like this:</p>
+<pre><code>const IconButton = ({ someprops }) => (
+  &lt;button
+    onClick={() => onClick(value)}
+    isActive={isActive}
+    syles={}
+  >
+      &lt;Icon icon={icon} size={40} color={someColor}/>
+      {children}
+  &lt;/button>
+)</code></pre>
+<p>You may have noticed that this is written in React. The <code>&lt;Icon&gt;</code> component is a rather simple one, that takes an svg path as an icon prop and renders it as an <code>&lt;svg&gt;</code> tag, applying some styling, like the size and the color.</p>
+<pre><code>const Icon = ({ size, color, icon }) => (
+  &lt;svg width={size} height={size} viewBox="0 0 1024 1024">
+    &lt;path style={{ fill: color }} d={icon}>&lt;/path>
+  &lt;/svg>
+)</code></pre>
+<p>By default, the border of the button and its content should be grey, becoming rose on hover.<br>When I originally wrote this component (as part of my bachelor thesis), I was just starting out with React. So my naive approach was to just listen to <code>onMousenter</code> and <code>onMouseLeave</code> events, to change the color of the button and the icon. Even though all roads lead to Rome, this one is probably the hardest one you could travel on.</p>
+<p>When I stumbled upon this component a few days ago, I though that there must be a simpler solution. First of all, the native <code>&lt;button&gt;</code> element already listens to hover events and activates the <code>:hover</code> pseudo-class, so there really is no need to write that logic myself. Changing the border color of the button and the color of the text was as easy as adding the CSS rules to the <code>:hover</code> pseudo-class.<br>But since the svg-icon had a color fill assigned by the <code>&lt;Icon&gt;</code> class, the color wouldn’t be changed by that.</p>
+<p>The next solution coming to mind would be to just change the <code>fill</code> of the svg when the button is in hover state, maybe like so:</p>
+<pre><code>.button {
+  &amp;:hover {
+    // button hover stlying
+    > svg {
+      fill: rose;
+    }
+  }
+}</code></pre>
+<p>While this works just fine, I’m not a fan of the deep nesting and the usage of the child-selector here.
+But there is an even simpler solution: Providing <code>fill: currentColor</code> to the svg. This will lead the svg to adapt the color provided to its parent through the CSS <code>color</code> property.</p>
+<p>So, for my particular use case, I just changed the default value of the color props in the <code>&lt;Icon&gt;</code> component from white to <code>currentColor</code>, so the icon now just inherits whatever color the parent element has when not explicit color is provided. Everything else came down to some CSS rules for the button.</p>
+</article>
+</main>
+</body>
+</html>

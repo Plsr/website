@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learnings #1 — Chris Jarling</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><a href="/">Chris Jarling</a></header>
+<main>
+<article>
+<h1>Learnings #1</h1>
+<time datetime="2022-05-28">2022-05-28</time>
+<h3>What this is</h3>
+<p>I currently have two problems. Let me tell you.</p>
+<p>I learn a lot of things in a day. Most of them are loosely related to software development, but there are other topics I learn about as well. For some of those, I write articles on this site. But most of the things I learn feel too small to write a distinct blog post for.<br>I write those things down in my note taking app (currently Roam Research) and transfer some of them over to my <a href="https://wiki.christianpoplawski.de">knowledge base</a> (this process is <em>very</em> bulky and I&#39;m thinking about how to make this easier), but I don&#39;t write about them on this site, since they feel too insignificant. That&#39;s the first problem.</p>
+<p>The second problem is that I would love to publish more on this page, but I only have limited time during the week. Writing a longer article (like <a href="https://christianpoplawski.de/blog/2022/sass-background-svg-escape-color">Using sass variables for svg background-image fill</a>) can take up two or three evenings.</p>
+<p>Luckily, there is a simple solution for both problems: Squeeze mutliple things I learned into a single article. This way, I will have the feeling that it contains sufficient information to be published and I don&#39;t have to invest too much time since I already wrote up most of the things anyways.</p>
+<p>So, this is what this is.</p>
+<h3>The actual thing</h3>
+<h4>Rails testing</h4>
+<p>I was in the situation that my tests were running, but there was no output at all. Just stuck in what seemd to be an infinite loop. There&#39;s a couple of things I picked up on the way to fixing this.</p>
+<h5>Rails test logs</h5>
+<p>Logs from the tests are saved to <code>logs/test.log</code>. So <code>tail -f logs/test.log</code> can give you a good hint on what is happening.<br>Also, <a href="https://makandracards.com/makandra/75416-how-to-get-a-backtrace-if-rspec-or-any-other-ruby-process-hangs-with-no-output">this</a> can help you getting a backtrace if a ruby process hangs without output.</p>
+<p>Looking at the logs, I realized that the tests froze after a few database queries. So I decided to look at the database next.</p>
+<h4>Mysql Metadata locking</h4>
+<p>Mysql uses metadata locking to manage concurrent access to database objects (<a href="https://dev.mysql.com/doc/refman/8.0/en/metadata-locking.html">Docs</a>).<br>You can get a full list of processes running using <code>SHOW FULL PROCESSLIST;</code>.<br><code>show processlist</code> yields a cleaner view. In my case, there ware a dozen or so processes, all with the state <code>Waiting for table metadata lock</code>. Killed all of them and tests were working again.<br><a href="https://stackoverflow.com/questions/19801139/mysql-permanently-getting-waiting-for-table-metadata-lock/60357929#60357929">This StackOverflow answer</a> goes into a lot more detail on this.</p>
+<h4>The RSS specification</h4>
+<p>After deciding that I want to read less social media and more blogposts, I started to fill up <a href="https://reederapp.com/">Reeder</a> again. For the last week or so it has pretty much replaced all my social media consumption.</p>
+<p>I took this chance to also look in the <a href="https://validator.w3.org/feed/docs/rss2.html">RSS Specification</a> and build a small (and currently non-fucntional) RSS-Parser myself. The specification is a lot simpler then I thought.</p>
+<p>Here&#39;s the basic markup:</p>
+<pre><code>&lt;rss version="2.0">
+  &lt;channel>
+    ...
+    &lt;item>&lt;/item>
+    &lt;item>&lt;/item>
+    ...
+  &lt;/channel>
+&lt;/rss></code></pre>
+<p>Both the <code>&lt;channel&gt;</code> and the <code>&lt;item&gt;</code> elements have a lot of child elements, however, only a handful of those are reuired.</p>
+<h5>Channel:</h5>
+<ul>
+<li><code>&lt;title&gt;</code>: The name of the channel</li>
+<li><code>&lt;link&gt;</code>: The URL to the html site</li>
+<li><code>&lt;description&gt;</code>: The, well, description</li>
+</ul>
+<h5>Item:</h5>
+<p>The item is a little more complex. It can have either the <code>&lt;description&gt;</code> and the <code>&lt;link&gt;</code> or only the <code>&lt;description&gt;</code> if it contains the complete story. That means that all elements of the item are optional, but at least the title or the description must be present.</p>
+<h4>Random stuff</h4>
+<h5>Articles</h5>
+<ul>
+<li><a href="https://blog.dbsmasher.com/2022/05/24/not-my-job.html">It&#39;s not my job</a>: As as senior leader, is everything your job?</li>
+<li><a href="https://cagrimmett.com/thoughts/2022/04/26/why-blog/">Why blog?</a>: About the andvantages of blogging. Me reading that article and writing this one might have a correlation</li>
+<li><a href="https://indieblog.page/">indieblog.page</a>: On my quest to fill my RSS reader with enough things to make it more interesting than TikTok while I&#39;m on the toilet, this was a huge help.</li>
+</ul>
+<h5>Podcasts</h5>
+<ul>
+<li><a href="https://www.artofmanliness.com/character/behavior/how-to-get-your-anger-under-control-podcast/">The art of manliness #805: How to Get Your Anger Under Control</a>: An interview with Dr. Chip Tafrate about anger. What it is, if it is good or bad and how to get it under control if it has a negative influence on your life.</li>
+</ul>
+<h5>Books</h5>
+<p>Currently reading <em>A brief history of humankind</em>. Learned that the Agrarian Revolution, often referred to as a milestone in human history, was actually a bad deal. Humans worked more, had less time and also less food (because more children were born) that was less healthy.</p>
+</article>
+</main>
+</body>
+</html>

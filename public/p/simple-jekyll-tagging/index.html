@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building a simple tag system for jekyll — Chris Jarling</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><a href="/">Chris Jarling</a></header>
+<main>
+<article>
+<h1>Building a simple tag system for jekyll</h1>
+<time datetime="2022-02-12">2022-02-12</time>
+<p>I wanted a simple tagging system for this site. It had to do two things:</p>
+<ol>
+<li>Display one or muliple tags on posts</li>
+<li>On click, navigate to a page that lists all the posts tagged with that tag</li>
+</ol>
+<p>In the future, I might want to add an index page that holds a list of all the tags used on the site
+as well, but for now these two points will be enough.</p>
+<p>Looking into the topic, I found a good starting point <a href="https://blog.lunarlogic.io/2019/managing-tags-in-jekyll-blog-easily/">here</a>.
+However, I did not like the fact that a hook would generate an empty markdown file for every tag used on this site in a folder.
+I understand that this might come in handy if you wanted to have some custom markup for special tags. Since this is not
+something I plan on doing, I tried something different.</p>
+<p>The tagging system I built for this site works like this:</p>
+<ul>
+<li>I have a <code>tag</code> layout defined</li>
+<li>Upon building the site, go through all posts and fetch all the tags</li>
+<li>For each tag, create a new html site in the <code>_site</code> folder with the <code>tag</code> layout</li>
+<li>Done</li>
+</ul>
+<p>This allows me to not have any markdown file lying around for the tags. For full disclosure, I have to admit that I
+don&#39;t know how performant this will be for large sites. I simply did not write enought yet...</p>
+<h3>In detail</h3>
+<p>My <code>tag</code> layout is pretty much the same as in the post linked above:</p>
+<pre><code>---
+layout: default
+---
+
+&lt;div>
+  &lt;h2>All posts tagged &lt;span>#{{ page.tag-name }}&lt;/span>&lt;/h2>
+
+  &lt;ul>
+    {% for post in site.posts %} {% if post.tags contains page.tag-name %}
+    &lt;li>
+      &lt;h2>&lt;a href="{{post.url}}"> {{ post.title }} &lt;/a>&lt;/h2>
+      &lt;span>Published on {{ post.date | date_to_long_string }}&lt;/span>
+    &lt;/li>
+    {% endif %} {% endfor %}
+  &lt;/ul>
+&lt;/div></code></pre>
+<p>For the page generation, I used a local <a href="https://jekyllrb.com/docs/plugins/generators/">generator plugin</a>. I called it
+<code>generate_tags.rb</code> and it lives in the <code>_plugins</code> folder. You can name it whatever you want as long as everything lives
+in one file. Jekyll does not care. It loads the plugin and runs it.</p>
+<p>In the generator, I have my custom <code>Jekyll::Page</code> defined:</p>
+<pre><code>class TagPage &lt; Jekyll::Page
+  def initialize(site, tag)
+    @site = site
+    @dir = 'tags'
+    @basename = tag
+    @ext = '.html'
+    @name = "#{@basename}#{@extension}"
+    @data = {
+      'tag-name' => tag,
+      'layout' => 'tag'
+    }
+  end
+end</code></pre>
+<p>This does two things (besides some boilerplate Jekyll needs):</p>
+<ol>
+<li>Create a file named like the tag passed in, in the <code>tags</code> folder, with the <code>.html</code> extension</li>
+<li>Define <code>tag-name</code> and <code>layout</code> in the data hash. Thats what we usually define via the frontmatter in <code>.md</code> files</li>
+</ol>
+<p>For the generator itself, I have two short functions:</p>
+<pre><code>def tags_on_posts(posts)
+  posts.docs.map{ |p| p.data["tags"]}.flatten.uniq
+end
+
+def generate(site)
+  tags_on_posts(site.posts).each do |tag|
+    site.pages &lt;&lt; TagPage.new(site, tag)
+  end
+end</code></pre>
+<p><code>tags_on_posts</code> just loops through all posts and returns the unique tags used on the site.<br><code>generate</code> then loops through all of those, creates a new <code>TagPage</code> for each tag and adds them to the sites pages.</p>
+<p>That&#39;s really all there is. Here&#39;s the complete code from my <code>generate_tags.rb</code>:</p>
+<pre><code>module GenerateTags
+  class TagPageGenerator &lt; Jekyll::Generator
+    safe true
+
+    def tags_on_posts(posts)
+      posts.docs.map{ |p| p.data["tags"]}.flatten.uniq
+    end
+
+    def generate(site)
+      tags_on_posts(site.posts).each do |tag|
+        site.pages &lt;&lt; TagPage.new(site, tag)
+      end
+    end
+
+    class TagPage &lt; Jekyll::Page
+      def initialize(site, tag)
+        @site = site
+        @dir = 'tags'
+        @basename = tag
+        @ext = '.html'
+        @name = "#{@basename}#{@extension}"
+        @data = {
+          'tag-name' => tag,
+          'layout' => 'tag'
+        }
+      end
+    end
+  end
+end</code></pre>
+<p>The last thing to do is to add links the the posts tags in the layout (once again, taken from the blogpost linked above):</p>
+<pre><code>{% for tag in page.tags %} {% assign tag_slug = tag | slugify: "raw" %}
+&lt;a>&lt;span>#{{tag}}&lt;/span>&lt;/a>
+{% endfor %}</code></pre>
+<p>Now I can just add tags to to frontmatter of a post and everything else will be taken care of when the site is built:</p>
+<pre><code>---
+title: Building a simple tag system for jekyll
+date: 2022-02-12 22:38 +0100
+tags: web-dev jekyll
+---</code></pre>
+<br>
+</article>
+</main>
+</body>
+</html>

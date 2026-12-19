@@ -1,0 +1,39 @@
+/* Plain HTML only, no classes: style elements by what they are. */
+
+body {
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: 1rem;
+  font-family: "Georgia", serif;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+a { color: #333333; }
+
+/* Site header */
+body > header { margin-bottom: 3rem; }
+body > header a { text-decoration: none; font-weight: bold; }
+
+h1 { font-size: 1.4rem; font-weight: bold; }
+h2 { font-size: 1.2rem; font-weight: bold; }
+h3, h4, h5, h6 { font-size: 1.1rem; font-weight: bold; }
+
+img { max-width: 100%; height: auto; }
+
+code { font-size: 0.9rem; color: #666; }
+pre { border: 1px solid #999; padding: 1rem; overflow-x: auto; }
+
+blockquote {
+  border-left: 2px solid #ddd;
+  margin-left: 0;
+  padding-left: 2rem;
+}
+
+/* Dates and secondary info */
+time, small { font-size: 0.9rem; color: #999; }
+article > h1 + time { display: block; margin-top: -0.75rem; margin-bottom: 1.5rem; }
+
+/* Home page: second section is the list of favorite writing */
+section + section { margin-top: 3rem; }
+section ul { list-style-type: none; padding-inline-start: 0; }

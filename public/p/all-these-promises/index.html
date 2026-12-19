@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All these Promises — Chris Jarling</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><a href="/">Chris Jarling</a></header>
+<main>
+<article>
+<h1>All these Promises</h1>
+<time datetime="2022-11-23">2022-11-23</time>
+<p>Here&#39;s the different methods of handling an Array of Promises in JavaScript.</p>
+<h4><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all"><code>Promise.all()</code></a></h4>
+<p>Probably the best known of them all. We tell JavaScript &quot;We need all these Promises to fulfill&quot;. Thus, <code>Promise.all()</code> will stop executing any further promises on the first promise it encounters that is rejected.</p>
+<pre><code>const promise1 = Promise.resolve(13)
+const promise2 = Promise.reject(37)
+const promise3 = Promise.resolve('foo')
+
+const results = await Promise.all([promise1, promise2, promise3])
+console.log(results)
+// => [{status: 'fulfilled', value: 13}, {status: 'rejected', reason: 37}]</code></pre>
+<h4><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/allSettled"><code>Promise.allSettled()</code></a></h4>
+<p>Similar to <code>Promise.all()</code>, but will not stop executing on the first rejection and follow trough until all Promises are settled.</p>
+<pre><code>const promise1 = Promise.resolve(13)
+const promise2 = Promise.reject(37)
+const promise3 = Promise.resolve('foo')
+
+const results = await Promise.allSettled([promise1, promise2, promise3])
+console.log(results)
+// => [
+// {status: 'fulfilled', value: 13},
+// {status: 'rejected', reason: 37}
+// {status: 'fulfilled', value: 'foo'}
+//]</code></pre>
+<h4><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/any"><code>Promise.any()</code></a></h4>
+<p>With <code>Promise.any()</code>, we&#39;re telling JavaScript that we need any of the passed Promises to resolve. We do not really care which one, as long as it is at least one. JS will then return the first one to resolve or an <code>AggregateError</code> if none resolved (we usually want to handle that).</p>
+<pre><code>const promise1 = Promise.resolve(13)
+const promise2 = Promise.reject(37)
+const promise3 = Promise.resolve('foo')
+
+try {
+  const result = await Promise.any([promise1, promise2, promise3])
+  // Do something with our result
+} catch (error) {
+  // Do something to handle the error case in a meaningful way
+}</code></pre>
+<h4><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/race"><code>Promise.race()</code></a></h4>
+<p>Again, this is very similar to <code>Promise.any()</code>. The main difference is that <code>Promise.race()</code> will take the first settled Promise (which can be resolved or rejected), whereas <code>Promise.any()</code> will take the first resolved Promise.</p>
+<pre><code>const promise1 = new Promise((resolve, reject) => {
+  setTimeout(resolve, 500, 'one')
+})
+
+const promise2 = new Promise((resolve, reject) => {
+  setTimeout(reject, 100, 'two')
+})
+
+try {
+  const result = await Promise.race([promise1, promise2])
+  console.log(result.value)
+} catch (reason) {
+  console.log(reason)
+}
+
+// => "two", because promise2 rejected faster than promise1 resolved</code></pre>
+</article>
+</main>
+</body>
+</html>

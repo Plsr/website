@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to split big Pull Requests — Chris Jarling</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><a href="/">Chris Jarling</a></header>
+<main>
+<article>
+<h1>How to split big Pull Requests</h1>
+<time datetime="2025-07-27">2025-07-27</time>
+<p>Here&#39;s something I strongly believe: Small Pull Requests might take extra effort by the author to achieve, but they always pay off in productivity. I might elaborate more in the future, but that&#39;s the basic idea.</p>
+<p>Creating small Pull Requests is not always easy and straightforward. It requires more thinking, planning ahead and empathy towards your coworkers than just bundling all your changes into one big chunk. It becomes easier as you get more familiar with a code base and the problem space because you can formulate a clearer structure for solving a problem in your head upfront rather than figuring things out as you go.
+But even with a lot of experience, you occasionally end up with a big Pull Request that would benefit from being split into smaller chunks. Let&#39;s explore how to do that.</p>
+<p>Before we do anything, let&#39;s do some thinking: What parts of this can actually be reviewed and merged independently? How are the different parts of our solution connected to each other? If you realize that you cannot split anything at all, this might also be a good chance to think about your solution: Should the single parts be more separated? (The answer to this can also be &#39;No&#39;, but I think it always is worth asking the question)</p>
+<p>To make this less abstract, let&#39;s look at an example I faced the other week. It is simplified in some aspects, but was an actual situation I found myself in that gave me the idea for writing this.</p>
+<h3>The plan</h3>
+<p>I added a new page to one of our flows. This page needed some data and it was only accessed by a route handler in Next.js. After building everything I needed, I had:</p>
+<ul>
+<li>a <code>page.tsx</code> file with tests</li>
+<li>changes to an existing <code>data.dto.ts</code> file and its tests</li>
+<li>changes the <code>route.ts</code> file that would add the page to the actual user flow</li>
+</ul>
+<pre><code>❯ git status -u -s
+ M app/my-route/route.ts
+ M app/my-route/route.test.ts
+ M data/data.dto.test.ts
+ M data/data.dto.ts
+?? app/my-route/new-page/page.test.tsx
+?? app/my-route/new-page/page.tsx</code></pre>
+<p>Let&#39;s think about how those files are connected and their impact on our production application.</p>
+<ul>
+<li>The route changes depend on the page being present. The route changes also make the page available to users, essentially &quot;releasing&quot; the feature</li>
+<li>The page needs the changes to the DTO in order to work (it needs to fetch and display this data)</li>
+<li>The DTO has no dependencies to other changes</li>
+</ul>
+<p>This leaves us with a clear plan: We can split this Pull Request into three smaller ones, stack them and release them to production one by one in order. I like to merge them directly into our main branch instead of each other to keep the diffs small.</p>
+<p>Our new Pull Requests will contain:</p>
+<ol>
+<li><code>data.dto.ts</code> &amp; <code>data.dot.test.ts</code></li>
+<li><code>page.tsx</code> &amp; <code>page.test.tsx</code></li>
+<li><code>route.ts</code> &amp; <code>route.test.ts</code></li>
+</ol>
+<p>With this plan formulated, let&#39;s look into the execution.</p>
+<h3>Moving changes between branches</h3>
+<p>The branch with all changes displayed above is called <code>my-feature</code>. We now want to create three new branches and distribute the changes accordingly. This means we essentially want to copy changes from one branch to another.</p>
+<p>As always with Git, there are multiple ways to achieve that. If you were really disciplined with your commits, you may be able to just <code>cherry-pick</code> the SHAs from your source branch. I wasn&#39;t, unfortunately, so I needed to find another solution.</p>
+<p>There are some more adventurous ways like <code>git reset</code> or <code>git format-patch</code>, which I don&#39;t like to use here. <code>git reset</code> risks unintentionally losing changes if not used carefully. Similarly, <code>git format-patch</code> feels heavy-handed for small tasks. We can get everything we need using <code>git checkout</code> just fine, but the command is a bit overloaded.</p>
+<p>The alternative I like to use is <a href="https://git-scm.com/docs/git-restore"><code>git-restore</code></a> which exists explicitly for this use case:</p>
+<blockquote>
+<p>Restore specified paths in the working tree with some contents from a restore source</p>
+</blockquote>
+<p>Let&#39;s create a new branch that is branching off from our default branch (likely <code>main</code> or <code>master</code>):</p>
+<pre><code>git checkout main
+git checkout -b my-feature-adapt-data-dto</code></pre>
+<p>From this branch, we&#39;ll use <code>git restore</code> to copy over the files from our feature PR:</p>
+<pre><code>git restore --source my-feature data/data.dto.ts data/data.dto.test.ts</code></pre>
+<p>which will leave us with a working state of</p>
+<pre><code>~/dev/tmp/restore-demo my-feature-adapt-data-dto*
+❯ git status -s
+ M data/data.dto.test.ts
+ M data/data.dto.ts</code></pre>
+<p>Now we can commit those changes and open a PR that is very small in scope. Easy.</p>
+<p>We&#39;ll repeat that for the other blocks of changes that we identified, .while making sure each new branch builds on the previous one to maintain a logical order (<code>branch-1</code> → <code>branch-2</code> → <code>branch-3</code>). Otherwise the diff will become bigger than necessary again.</p>
+<p>At the end of this, we will end up with three small Pull Requests that are easy to review because of their limited size and scope. It took some thinking from our side, but will cut down heavily on review time, making the overall feature delivery faster. Plus, our teammate will be thankful for making their job of reviewing easier.</p>
+</article>
+</main>
+</body>
+</html>

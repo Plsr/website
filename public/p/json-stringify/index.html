@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exploring JSON stringify — Chris Jarling</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><a href="/">Chris Jarling</a></header>
+<main>
+<article>
+<h1>Exploring JSON stringify</h1>
+<time datetime="2024-03-09">2024-03-09</time>
+<p>If you’re a web developer, you have probably used the <code>JSON.stringify()</code> method in JavaScript. And if you’re anything like me, you will most likely have used it with just an object value that you want to stringify, either to store values in <code>localStorage</code> or to return a <code>JSON</code> response in an api route.</p>
+<p>But did you know that <code>JSON.stringify()</code> method actually <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify">accepts three parameters?</a></p>
+<pre><code>JSON.stringify(value, replacer, space)</code></pre>
+<p>Let’s talk about the other two a little.</p>
+<h3>Space</h3>
+<p>We’ll start with the last one, <code>space</code>, since it’s less complex. Space does what it sounds like: It allows you to add space to the JSON string the method produces.</p>
+<p>Let’s assume we have a <code>user</code> object that looks like this:</p>
+<pre><code>const user = {
+  name: 'John Doe',
+  age: 25,
+  email: 'john@example.com',
+  address: {
+    city: 'New York',
+    state: 'NY',
+  },
+}</code></pre>
+<p>If we call <code>JSON.stringify(user)</code> without any other arguments, we’ll get a valid JSON string, but it will be one long line:</p>
+<pre><code>'{"name":"John Doe","age":25,"email":"john@example.com","address":{"city":"New York","state":"NY"}}'</code></pre>
+<p>That’s fine if the recipient of the string will parse it, but what if we wanted to display this somewhere? It would be nicer if it was properly formatted. Let’s do that using <code>space</code>:</p>
+<pre><code>console.log(JSON.stringify(user, null, 2))
+
+// =>
+{
+  "name": "John Doe",
+  "age": 25,
+  "email": "john@example.com",
+  "address": {
+    "city": "New York",
+    "state": "NY"
+  }
+}</code></pre>
+<p>That looks a lot nicer!</p>
+<p><code>space</code> can be either a number or a string. If it’s a number, that indicates how many spaces should be used for indentation. If it’s a string, this string will be used for indentation:</p>
+<pre><code>console.log(JSON.stringify(user, null, '🙈'))
+
+//=>
+{
+🙈"name": "John Doe",
+🙈"age": 25,
+🙈"email": "john@example.com",
+🙈"address": {
+🙈🙈"city": "New York",
+🙈🙈"state": "NY"
+🙈}
+}</code></pre>
+<p>Both of these are capped at a depth of <code>10</code>. You can also pass <code>\t</code> into it to indent using tabs.</p>
+<p>This can be useful in various use cases. For example, I wrote a JSON formatter to wrap my head around the topic. The formatter heavily utilizes the <code>space</code> option of <code>JSON.stringify()</code>.</p>
+<h3>replacer</h3>
+<p><code>replacer</code> accepts either an array (of either strings or numbers) or a function.</p>
+<p>If we pass an array of strings to it, <code>stringify</code> will only return matching key/value pairs:</p>
+<pre><code>console.log(JSON.stringify(user, ['email', 'name'], 2))
+
+// =>
+{
+  "email": "john@example.com",
+  "name": "John Doe"
+}</code></pre>
+<p>Note how the order in which the key/values pairs are returned is depending on the order in which they are defined in the array.</p>
+<p>Also note that this only works for string or number keys, if we try to get a symbol key it will be empty:</p>
+<pre><code>console.log(JSON.stringify(user, ['email', 'address'], 2))
+
+// =>
+{
+  "email": "john@example.com",
+  "address": {}
+}</code></pre>
+<p>However, if we want more control over the returned values, we can pass a function in. If we (for whatever reason) wanted to shuffle all strings in our <code>JSON</code>, we can do the following:</p>
+<pre><code>function replacer(key, value) {
+  if (typeof value === "string") {
+    return value
+      .split("")
+      .sort(() => Math.random() - 0.5)
+      .join("");
+  }
+  return value;
+}
+
+console.log(JSON.stringify(user, replacer, 2))
+
+// =>
+{
+  "name": "JoDohne ",
+  "age": 25,
+  "email": "lxmpjnoec@a.ohme",
+  "address": {
+    "city": "NeoY rwk",
+    "state": "YN"
+  }
+}</code></pre>
+<p>As you can see, <code>JSON.stringify()</code> is not just a simple method for converting an object into a string. Its <code>replacer</code> and <code>space</code> parameters can provide you with additional control over the stringification process, allowing you to filter and format the output in various ways.</p>
+</article>
+</main>
+</body>
+</html>

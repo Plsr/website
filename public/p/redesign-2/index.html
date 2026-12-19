@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Website Redesign Part 2: (a little) Design — Chris Jarling</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><a href="/">Chris Jarling</a></header>
+<main>
+<article>
+<h1>Website Redesign Part 2: (a little) Design</h1>
+<time datetime="2022-08-03">2022-08-03</time>
+<p>In the last post of this series, I wrote that I tend to get bored with creating designs at some point in the process and want to start coding. I now have reached that point.<br>My joy of creating designs lasted shorter than I thought and currently, I have designs for three pages: The homepage, the blog overview and a single blog post. While this is a lot less than I aimed for, it will give me enough of a base to start coding and even design other parts of the page in code. I might come back to Figma later in the process if I get stuck.</p>
+<p>Before going into the details of what I did with the pages, here&#39;s the link to the Figma project, if you want to look around: <a href="https://www.figma.com/file/1h6sAyUYCovfmPNUvbDM0p/Website?node-id=0%3A1">Link</a><br>It&#39;s not super clean, I don&#39;t use components everywhere I want to, but its what I could do in the time and with the motivation I had.<br>Now, let&#39;s jump into the details.</p>
+<h3>The homepage</h3>
+<figure>
+  <img src="https://dlulzqpyd0pcw.cloudfront.net/hp-finished.jpg" />
+  <figcaption>Final homepage design</figcaption>
+</figure>
+
+<p>Not a lot has changed here. I cleaned up the spacings to get a feel for which dimensions I want to go for. Currently, I&#39;m using multiples of <code>rem</code>, which means all spacings are multiples of <code>16px</code>. I&#39;ve done this in a lot of other projects and it worked fine.</p>
+<p>The one thing I did change were the underline-background-hybrids I used for the &quot;Continue Reading&quot; and &quot;Project Details&quot; links. They felt too playful and somewhat forced, almost as if the page screamed &quot;look how cool I am&quot;. And if there is one thing that does not make you cool, it&#39;s saying how cool you are. Here&#39;s a direct comparison:</p>
+<figure>
+  <img src="https://dlulzqpyd0pcw.cloudfront.net/read-more-comparison.png" />
+  <figcaption>Comparison of "read more" link styles</figcaption>
+</figure>
+
+<p>Color-wise, I like the neon green in the header, as it draws a lot of attention to the email I want people to contact me at. Using the green in that many other places on the site made it loose its value. I went with the orange instead and used a pale version of the green on the divider instead.</p>
+<p>Looking at the page now, I feel it looks like a more confident design. I might even go back and remove the color on the links altogether. Not sure about this, though.</p>
+<h3>The blog post overview</h3>
+<figure>
+  <img src="https://dlulzqpyd0pcw.cloudfront.net/post-overview.jpg" />
+  <figcaption>Finished post overview desgin</figcaption>
+</figure>
+
+<p>Not much to talk about on this site. I feel like the only big question on these sites i wether you want to display</p>
+<ul>
+<li>Only the titles</li>
+<li>The titles and an excerpt</li>
+<li>The full posts</li>
+</ul>
+<p>I went for only the titles (and the tags, more on them later) here. Partly because that&#39;s the way it is currently implemented and I like it, partly because I like an overview to be clear and give an... overview on which articles one can find here.</p>
+<p>I originally added the tags because the site looked bleak and I wanted it to be more colourful without adding arbitrary elements. In addition, the tags give visitors a quick overview of the topics of the blog, even though they might not understand the titles of all posts.</p>
+<p>There is no pagination in the design, even though I will need one. A pagination seems to be the one of the things that you design and then you end up using it and it feels weird. I will prototype that in code and then make it look good.</p>
+<h3>Single post</h3>
+<figure>
+  <img src="https://dlulzqpyd0pcw.cloudfront.net/single-post.jpg" />
+  <figcaption>Finished single post desgin</figcaption>
+</figure>
+
+<p>The content did not change a lot compared to what I currently have. The date was moved to the top, that way all the meta data of the post is at the top. The images now are wider than the content. I&#39;ve always liked that and this is why that&#39;s here. Sometimes, that&#39;s enough justification.</p>
+<p>The &quot;written by&quot; may feel weird at first, because I&#39;m the only author of this blog, but I added it in preparation for micropub and having a <code>author</code> card on my content.
+There is more that I&#39;ll need to add on this page regarding webmentions, but I have not read into that topic enough to make design decisions on this yet. This will have to happen later, either in code or in Figma if it turns out to be complex.</p>
+<p>The bottom section (I don&#39;t want to call it CTA) is more present because I want RSS to be cool again and also I want to be bought coffee.</p>
+<h4>Other post types</h4>
+<p>I though about other post types in this context. What I currently think of are link posts (like on daring fireball) which I had in earlier blogs of mine and want to have again. Photo posts might be a possibility as well (even though they would live in notes, I guess). I decided to have those post types as distinct feeds and not mix them with longer posts.</p>
+<h3>Now what?</h3>
+<p>Now I will go ahead and do a <code>git init</code>, set up Gatsby and a naive blog and then read into micropub and webmentions and try to get those to work as a first step.
+Well, <em>now</em> I will go to bed. But sometime in the future, <code>git init</code> and things.</p>
+</article>
+</main>
+</body>
+</html>

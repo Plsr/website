@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Using sass variables for svg background-image fill — Chris Jarling</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><a href="/">Chris Jarling</a></header>
+<main>
+<article>
+<h1>Using sass variables for svg background-image fill</h1>
+<time datetime="2022-03-09">2022-03-09</time>
+<style>
+  .slava {
+    background-image: url("data:image/svg+xml,%3Csvg width='108' height='93' viewBox='0 0 108 93' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M54 0L107.694 93H0.306423L54 0Z' fill='%230057b7'/%3E%3C/svg%3E%0A");
+    width: 120px;
+    height: 100px;
+    background-repeat: no-repeat;
+    margin: 0 auto;
+  }
+</style>
+<style>
+  .ukarini {
+    background-image: url("data:image/svg+xml,%3Csvg width='108' height='93' viewBox='0 0 108 93' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M54 0L107.694 93H0.306423L54 0Z' fill='%23ffd700'/%3E%3C/svg%3E%0A");
+    width: 120px;
+    height: 100px;
+    background-repeat: no-repeat;
+    margin: 0 auto;
+  }
+</style>
+
+<p>Let&#39;s assume we have an element that has an <code>svg</code> as a background image in the data-uri format, maybe like this:</p>
+<pre><code>.bg-svg {
+  background-image: url("data:image/svg+xml,%3Csvg width='108' height='93' viewBox='0 0 108 93' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M54 0L107.694 93H0.306423L54 0Z' fill='%230057b7'/%3E%3C/svg%3E%0A");
+  width: 120px;
+  height: 100px;
+  background-repeat: no-repeat;
+}</code></pre>
+<p>The <code>svg</code> in this case is just a grey triangle, like this, with a fill color of <code>#0057b7</code></p>
+<div></div>
+
+<p>This does not fit our CD at all, so we want it to have our brands main color, <code>$cd-main-color: #ffd700</code>, so it looks like this</p>
+<div></div>
+
+<h3>String interpolation</h3>
+<p>Sass allows us to use <a href="https://sass-lang.com/documentation/interpolation">string interpolation</a>, and since the <code>background-image</code> url is a string, we can use it here. So our first attempt might look like this:</p>
+<pre><code>background-image: url("data:image/svg+xml,%3Csvg width='108' height='93' viewBox='0 0 108 93' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M54 0L107.694 93H0.306423L54 0Z' fill='#{$cd-main-color}'/%3E%3C/svg%3E%0A");</code></pre>
+<p>Now nothing is rendered at all. That&#39;s not what we wanted and on inspection, we can see why:</p>
+<pre><code>background-image: url("data:image/svg+xml,%3Csvg width='108' height='93' viewBox='0 0 108 93' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M54 0L107.694 93H0.306423L54 0Z' fill='#ffd700'/%3E%3C/svg%3E%0A");</code></pre>
+<p>The string interpolation also passed in the unencoded <code>#</code> that is saved in our sass variable. By definition, a <code>#</code> inside an URI defines the start of an <a href="https://en.wikipedia.org/wiki/URI_fragment">URI Fragment</a>, which breaks our data-uri.</p>
+<p>So there is two things we need to do now:</p>
+<ol>
+<li>Encode the <code>#</code></li>
+<li>Pass in the color variable wihtout the <code>#</code></li>
+</ol>
+<h3>Encoding the <code>#</code></h3>
+<p>This part is fairly simple, as we can just look this up in an <a href="https://www.w3schools.com/tags/ref_urlencode.asp">ASCII Table</a> or steal it from the encoded examples above. Either way, we want <code>%23</code> in there instead of the <code>#</code>.</p>
+<h3>Only passing in the hex code</h3>
+<p>To achieve this, we just need to remove the first character from our color variable. Looks like <a href="https://wikimass.com/sass/str-slice"><code>str-slice()</code></a> could achive that.</p>
+<blockquote>
+<p>The str-slice() function returns the slice of a string starting at the specified index and ending at the specified index.</p>
+</blockquote>
+<p>Let&#39;s try that.</p>
+<pre><code>$cd-main-color: #ffd700;
+$cd-hex-only: str-slice($cd-main-color, 2);
+
+.bg-svg {
+  background-image: url("data:image/svg+xml,%3Csvg width='108' height='93' viewBox='0 0 108 93' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M54 0L107.694 93H0.306423L54 0Z' fill='#{$cd-hex-only}'/%3E%3C/svg%3E%0A");
+  width: 120px;
+  height: 100px;
+  background-repeat: no-repeat;
+}</code></pre>
+<p>Unfortunately, this gives us an error:</p>
+<pre><code>Error: $string: #ffd700 is not a string.</code></pre>
+<p><code>$cd-main-color</code> is of the type <code>color</code> and we&#39;re trying to call a function on it that only works on <code>string</code> types. So we need to convert our color variable to be a <code>string</code> first. There are a couple of ways to do that.</p>
+<p>We can use <code>inspect()</code>, which gives us a string representation of whatever we pass in. I&#39;ll go with this one. However, the <a href="https://sass-lang.com/documentation/modules/meta#inspect">sass docs</a> state that it is only inteded for debugging use. If you do not like to live dangerously, you can also use <code>ie-hex-str()</code> and adapt how much of the string you slice.</p>
+<p>So we now have one of those:</p>
+<pre><code>$cd-hex-only: str-slice(inspect($cd-main-color), 2);
+$cd-hex-only: str-slice(ie-hex-str($cd-main-color), 4);</code></pre>
+<p>Only thing left to do is to put the two parts together:</p>
+<pre><code>$cd-main-color: #ffd700;
+$cd-hex-only: str-slice(inspect($cd-main-color), 2);
+
+.bg-svg {
+  background-image: url("data:image/svg+xml,%3Csvg width='108' height='93' viewBox='0 0 108 93' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M54 0L107.694 93H0.306423L54 0Z' fill='%23#{$cd-hex-only}'/%3E%3C/svg%3E%0A");
+  width: 120px;
+  height: 100px;
+  background-repeat: no-repeat;
+}</code></pre>
+<p>Done 🤘</p>
+<p>The idea for this stems from <a href="https://gist.github.com/certainlyakey/e9c0d8f5c87ff47e3d5b">this gist</a>, which also wraps the whole thing in a nice function for reuse.</p>
+</article>
+</main>
+</body>
+</html>

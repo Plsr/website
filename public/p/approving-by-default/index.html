@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Approving by default — Chris Jarling</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><a href="/">Chris Jarling</a></header>
+<main>
+<article>
+<h1>Approving by default</h1>
+<time datetime="2025-07-20">2025-07-20</time>
+<p>A couple of weeks ago, I came across <a href="https://www.youtube.com/watch?v=QUhC5BDZt-E">a podcast episode by Ryan Peterman</a> (which I didn&#39;t know until then, but highly recommend if you&#39;re interested in programming, organizations and career development) with Jake Bolam, who is an IC8 (Principal Engineer) at Meta. I enjoyed the entire episode a lot and would recommend listening to it, but one idea in particular stood out to me.</p>
+<p>Jake mentioned that he always approves all Pull Requests he reviews. He goes through them, he notes his remarks, but he always approves them. That goes as far as approving something that might break production if merged unaddressed.</p>
+<p>My initial thought was that this was crazy. We use GitHub at work and it gives you three buttons, &quot;Approve&quot;, &quot;Comment&quot; and &quot;Request Changes&quot;, probably for a reason. Why only use one of them, especially if you notice big flaws?</p>
+<p>But as I often do with ideas that initially sound crazy to my, I gave it a shot, just to see if there is something to it. I&#39;ve been approving every single Pull Request I reviewed for the past couple of weeks now. This post is about why I will continue doing it.</p>
+<h2>The team</h2>
+<p>I think initially, this caused some confusion in my peers. Usually, we would approve only if there are nitpicks that we did not feel strongly about. As soon as there was something &quot;bigger&quot;, we usually comment (which will not allow the author to merge the PR) or request changes (which does the same, but adds a lot of red text that screams at you). There is another argument to be had about the differences of using &quot;Comment&quot; and &quot;Request Changes&quot;, but this is not the place for it.</p>
+<p>When I started doing this, I did not tell anybody, I just started. There were now instances where I commented that something would not work in production or was clearly different from how we usually do things, but approved it anyways. Coming from our current workflow, this was somewhat unintuitive. However, I did not get any personal questions about it either, so it does not seem to be such an outlandish idea after all.</p>
+<p>Sometimes, especially in the beginning, people would re-request a review after they chose to address some of the things I mentions, following our current approach. I feel like this has happened less and less over time, probably as people became more used to this approach.<br>What is most interesting to me now is figuring out wether or not my peers will follow the same approach or not. This will likely be the best metric to figure out if it is useful or not.</p>
+<h2>Trust</h2>
+<p>What I like about this approach is the amount of trust it communicates. What it says is &quot;Hey, here&#39;s a thing I think, I trust you to make the best call here, I won&#39;t block this being merges artificially because I don&#39;t think I have to control your work.&quot;<br>Of course there are instances where we discuss things or people want my opinion again after changing the solution, but I trust them to pull me in, if needed. It also makes the release process much faster, because everything is already approved, you can just merge when you&#39;re done.</p>
+<p>For that to work, I have to be very clear in my communication. First, I have to make sure that the comment I&#39;m about to add actually provides value. I have deleted a lot of comments half way in the past weeks, because I realized it was just my personal preference on a solution that would not change the outcome at all. Keeping the noise down is essential (I think that is true in general).<br>When I comment something, it&#39;s important that my peer has no doubt about wether what I mentioned is just a &quot;in case you didn&#39;t know, we sometimes solve it like this but I don&#39;t feel strongly about doing it that other way here&quot; or a &quot;if you solve it like this, it will break production&quot;.</p>
+<p>This approach helps me to level up the quality of my reviews a lot. If the comments are written well, this can also remove a lot of discussions where you are just trying to figure out who feels more strongly about a thing. Be design, my approval already means I feel less strongly than you. So if that&#39;s not the case, I need to make sure that is clear in my comment.</p>
+<h2>Ownership</h2>
+<p>What I like so much about this approach, in general, is that it removes this artificial safety layer. If you feel like you&#39;re working in a team that really needs to be able to block each others&#39; Pull Requests because otherwise there will be too many issues pushed to production, this is a problem in your team, and you&#39;re not solving it by adding a process in a software you&#39;re using.</p>
+<p>If you are commenting about topics that you think are really important, but your peers just ignore it and merge anyways, this is a great indicator that your values as a team don&#39;t align. This is a nice chance to talk about this friction and figure out a path forward that the team agrees on (please not that this may mean it will just not go your way. If this makes you feel nervous, this might also be a great indicator that you have something to work on about yourself).</p>
+<p>I&#39;m working exclusively with senior engineers at this point, and you might say that this would not work with mid-level or junior candidates. I think it would work even better. People grow and learn if you give them a lot of freedom and responsibility. A senior engineer telling a junior &quot;Hey, I&#39;ve spotted this thing in your code that will totally break the system, but since you now know about it, I trust you to fix it before you merge this&quot; will make for a much more impactful learning in contrast to &quot;Here&#39;s an issue, try to fix it and I will check in again and tell you when I think you did it right&quot;.</p>
+<p>You might say that not everyone has that much agency or level of care. And that&#39;s fine, I get that. Depending on the team you&#39;re building, either this practice can be a nice indicator on wether or not someone fits in the team, or it does not work for your team at all. I prefer to work on teams where this works.</p>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RSpec command line config — Chris Jarling</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><a href="/">Chris Jarling</a></header>
+<main>
+<article>
+<h1>RSpec command line config</h1>
+<time datetime="2022-02-15">2022-02-15</time>
+<p>If you are using RSpec to test ruby code, you probably have a preference for how your output should look. I think a lot of people like the default output format that looks like this:</p>
+<pre><code>....F.....*.....</code></pre>
+<p>Obviously, this is wrong. I tend to put a lot of effort in my <code>describe context it</code> texts to make sense when read out after another, so I want to see it. I earned that. I don&#39;t want no <code>F...F*...F..F</code>, I want the beauty of my prose to touch my eyes and my soul.</p>
+<p>Obviously, I want the <code>documentation</code> format that looks like this:</p>
+<pre><code>a method
+  with a :param set
+    does something that passes
+    does something that fails (FAILED - 1)
+    does something that is pending (PENDING: No reason given)
+    does something that is skipped (PENDING: No reason given)</code></pre>
+<p>However, in your CI, you probably don&#39;t want half a book printed. Some people prefer color, while others do not like the funky reds and greens distrubing their monochrome terminal asthetics.</p>
+<p>What I&#39;m trying to say is: it&#39;s subjective. Also, it&#39;s tedious to always remember to run your rspec commands with <code>--format documentation --color</code>.</p>
+<p>Luckily, you can <a href="https://relishapp.com/rspec/rspec-core/v/3-10/docs/configuration/read-command-line-configuration-options-from-files">configurate this from files</a>. In your home directory, you can have an <code>.rspec</code> file to make rspec right for you, globally. Mine looks like this:</p>
+<pre><code>--format documentation
+--color</code></pre>
+<p>If you wanted, you could even add an <code>.rspec</code> file in the root of a project, to force your configuration on your teammates. So, you know, the prose can touch their souls as well (You&#39;ll probably have to force-push this to main on a saturday to get through with it).</p>
+</article>
+</main>
+</body>
+</html>

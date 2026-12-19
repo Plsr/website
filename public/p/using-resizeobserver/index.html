@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Using ResizeObserver — Chris Jarling</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><a href="/">Chris Jarling</a></header>
+<main>
+<article>
+<h1>Using ResizeObserver</h1>
+<time datetime="2022-10-14">2022-10-14</time>
+<p>You probably know about the <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/resize_event">resize event on the <code>window</code> object</a> you can listen to. But there are situations where it is needed to know about size changes on single elements.<br>This is where <code>ResizeObserver</code> comes in. With <code>ResizeObserver</code> you can define a callback that should be fired upon resize of an <code>Element</code> or <code>SVGElement</code>. Let&#39;s take a look.</p>
+<p>We will explore the API by solving a fictitious problem:<br>We need to know when a div with the id <code>my-div</code> resizes and broadcast the new height of the element to a function, <code>functionThatUsesTheNewHeight()</code>.</p>
+<p>To accomplish that, we&#39;ll need to:</p>
+<ol>
+<li>Instantiate a new <code>ResizeObserver</code>, define a callback and pass it to the observer</li>
+<li>Observe an element</li>
+</ol>
+<h3>Instantiating a new <code>ResizeObserver</code></h3>
+<p>Creating a new <code>ResizeObserver</code> uses the syntax</p>
+<pre><code>new ResizeObserver(callback)</code></pre>
+<p>However, we want to store the instance in a variable, to us it later on:</p>
+<pre><code>const observer = new ResizeObserver(callback)</code></pre>
+<p>This is straight forward, but what will be out callback?</p>
+<h4>Defining the callback</h4>
+<p>The callback function takes two arguments, <code>entries</code> (the observed elements) and <code>observer</code> (the <code>ResizeObserver</code> itself).</p>
+<p>A callback function could look like the following:</p>
+<pre><code>function callback(entries, observer) {
+  for (const entry of entries) {
+    // Do something with each entry
+  }
+}</code></pre>
+<p>Note that <code>entries</code> is an array, as one observer can observer multiple elements.</p>
+<p>There are a few things we need to change to make the callback work for out scenario.<br>First, <code>callback</code> is a bad name for the function. It worked for the code examples above, but from now on, we&#39;ll name our callback function <code>handleResize</code>.<br>Second, we don&#39;t need the <code>observer</code> and will omit it.<br>And third, we are observing a single item and will not loop through all entries (as we are sure there will only ever be one).</p>
+<p>Our callback would look like this:</p>
+<pre><code>function handleResize(entries) {
+  const height = entries[0].contentRect.height
+  functionThatUsesTheNewHeight(height)
+}</code></pre>
+<p><code>entries</code> is an array of <a href="https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserverEntry"><code>ResizeObserverEntry</code>s.</a> They have a lot of interesting attributes, but for our example, the <code>contentRect</code> is the most interesting, as it contains the height of the element.</p>
+<h3>Observe the element</h3>
+<p>The last step is to connect out observer to the target element. To achieve that, we have to get our div and pass it in our observer:</p>
+<pre><code>const myDiv = window.getElementById('my-div')
+
+const observer = new ResizeObserver(handleResize)
+
+observer.observe(myDiv)</code></pre>
+<p>And that&#39;s it. We now know about size changes in our <code>div</code> and broadcast the new height to out target function.</p>
+<h3>Teardown</h3>
+<p>As with event listeners, it&#39;s a good idea to clean up after us once we no longer need the observer. <code>ResizeObserver</code> offers to methods for this: <code>unobserve()</code> and <code>disconnect()</code>.</p>
+<p><code>unobserve()</code> takes a target as an argument and stops the observation of the specified target. Had we defined more than on target for our observer to observe, the others would have been left untouched.</p>
+<p><code>disconnect()</code> in contrast, will unobserve <strong>all</strong> observed targets of the observer.</p>
+</article>
+</main>
+</body>
+</html>

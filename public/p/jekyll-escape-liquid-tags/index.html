@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escpae liquid tags in jekyll code blocks — Chris Jarling</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><a href="/">Chris Jarling</a></header>
+<main>
+<article>
+<h1>Escpae liquid tags in jekyll code blocks</h1>
+<time datetime="2022-02-13">2022-02-13</time>
+<p>In my <a href="https://christianpoplawski.de/blog/2022/simple-jekyll-tagging">last post</a> I learned that jekyll processes all liquid tags on a page, no matter if they are in a <code>code</code> block or somewhere else on the page.</p>
+<p>So if I write something like</p>
+<pre><code>{% for index in (0..3) %} {{ index }} {% endfor %}</code></pre>
+<p>the actual output would be</p>
+<pre><code>0 1 2 3</code></pre>
+<p>as the liquid tags get executed.</p>
+<p>To stop this behaviour, the <a href="https://jekyllrb.com/docs/liquid/tags/#code-snippet-highlighting">jekyll documentation</a> offers two solutions:</p>
+<ol>
+<li>Wrap the code block in <code>{% raw %}</code> and <code>{% endraw %}</code> tags. The example above would become</li>
+</ol>
+<pre><code>{% raw %} ```html {% for index in (0..3) %} {{ index }} {% endfor %} ``` {%
+endraw %}</code></pre>
+<ol start="2">
+<li>Add <code>render_with_liquid: false</code> to the posts front matter, to disable it for the whole document</li>
+</ol>
+</article>
+</main>
+</body>
+</html>
