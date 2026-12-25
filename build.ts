@@ -103,8 +103,55 @@ const collections = [
     index: "/notes",
     heading: "Notes",
     hiddenPage: true,
+    feed: true,
   },
 ];
+
+const FEED_PAGE_SIZE = 10;
+const feedDate = new Intl.DateTimeFormat("en-US", {
+  dateStyle: "long",
+  timeZone: "UTC",
+});
+
+// Blog-style index: full entries, newest first. Page 1 is `index`, the rest `index`/page/<n>.
+function feed(index: string, base: string, heading: string, entries: Entry[]) {
+  const pageCount = Math.max(1, Math.ceil(entries.length / FEED_PAGE_SIZE));
+  const pageUrl = (n: number) => (n === 1 ? index : `${index}/page/${n}`);
+  for (let n = 1; n <= pageCount; n++) {
+    const items = entries
+      .slice((n - 1) * FEED_PAGE_SIZE, n * FEED_PAGE_SIZE)
+      .map((e) => {
+        const url = `${base}/${e.slug}`;
+        // Footnote ids repeat across entries, so make them unique per entry.
+        const html = e.html.replace(
+          /((?:id|href|aria-describedby)="#?)(footnote-)/g,
+          `$1${e.slug}-$2`,
+        );
+        return `<article>
+<h2><a href="${url}">${esc(e.title)}</a></h2>
+<a class="date" href="${url}"><time datetime="${e.date.toISOString().slice(0, 10)}">${feedDate.format(e.date)}</time></a>
+${html}</article>`;
+      })
+      .join("\n");
+    const newer =
+      n > 1 ? `<a rel="prev" href="${pageUrl(n - 1)}">← Newer</a>` : "";
+    const older =
+      n < pageCount
+        ? `<a rel="next" href="${pageUrl(n + 1)}">Older →</a>`
+        : "";
+    const pagination =
+      pageCount > 1
+        ? `<nav class="pagination" aria-label="Pagination">${newer}<span>Page ${n} of ${pageCount}</span>${older}</nav>`
+        : "";
+    write(
+      `${pageUrl(n)}/index.html`,
+      layout(
+        n === 1 ? heading : `${heading}, page ${n}`,
+        `<h1>${heading}</h1><div class="feed">${items}</div>${pagination}`,
+      ),
+    );
+  }
+}
 
 // Books: content/books/<slug>.md, `date` = date read. Index groups by year read; only books
 // with a body get a detail page (and a link), the rest are plain text.
@@ -202,8 +249,12 @@ export function build() {
         ),
       );
     }
-    const items = entries
-      .filter((e) => !e.hidden)
+    const listed = entries.filter((e) => !e.hidden);
+    if (c.feed) {
+      feed(c.index, c.base, c.heading, listed);
+      continue;
+    }
+    const items = listed
       .map((e) => `<li><a href="${c.base}/${e.slug}">${esc(e.title)}</a></li>`)
       .join("\n");
     write(
